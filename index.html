@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toronto Condo Budget Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --surface2: #f0eeea;
+      --border: #e2dfd8;
+      --border-strong: #c8c4bc;
+      --text: #1a1917;
+      --text-muted: #6b6760;
+      --text-faint: #a09d97;
+      --accent: #1c4ed8;
+      --accent-bg: #eff4ff;
+      --accent-text: #1e40af;
+      --green: #166534;
+      --green-bg: #f0fdf4;
+      --amber: #92400e;
+      --amber-bg: #fffbeb;
+      --red: #991b1b;
+      --red-bg: #fef2f2;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      background: var(--text);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .logo-mark svg { width: 14px; height: 14px; }
+    .logo-name { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
+    .header-note { font-size: 12px; color: var(--text-faint); }
+
+    /* Hero */
+    .hero {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem 2.5rem;
+    }
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    .hero h1 strong { font-weight: 500; }
+    .hero-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 560px;
+    }
+
+    /* Layout */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 800px) {
+      .main { grid-template-columns: 1fr; padding: 1rem; }
+      .hero { padding: 2rem 1rem 1.5rem; }
+      .site-header { padding: 0 1rem; }
+    }
+
+    /* Sidebar inputs */
+    .sidebar { display: flex; flex-direction: column; gap: 1rem; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 1.25rem;
+    }
+
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input-row { display: flex; gap: 8px; align-items: center; }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(28,78,216,0.1); }
+
+    .input-prefix {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .field-note {
+      font-size: 11.5px;
+      color: var(--text-faint);
+      margin-top: 5px;
+      min-height: 16px;
+    }
+    .field-note.warn { color: var(--amber); }
+    .field-note.ok { color: var(--green); }
+
+    /* Results panel */
+    .results { display: flex; flex-direction: column; gap: 1rem; }
+
+    /* Summary metrics */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .metric-cell {
+      background: var(--surface);
+      padding: 1.25rem 1.5rem;
+    }
+    .metric-cell.featured {
+      background: var(--text);
+      color: white;
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 6px;
+    }
+    .metric-cell.featured .metric-label { color: rgba(255,255,255,0.5); }
+    .metric-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .metric-cell.featured .metric-value { color: white; }
+    .metric-sub {
+      font-size: 12px;
+      color: var(--text-faint);
+      margin-top: 3px;
+    }
+    .metric-cell.featured .metric-sub { color: rgba(255,255,255,0.45); }
+
+    /* Bar chart */
+    .bar-section { }
+    .bar-section .card-title { margin-bottom: 1rem; }
+    .bar-row { margin-bottom: 14px; }
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+    .bar-name { font-size: 13px; color: var(--text-muted); }
+    .bar-amount {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .bar-pct { font-size: 11px; color: var(--text-faint); margin-left: 5px; }
+    .bar-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Breakdown tables */
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 600px) { .breakdown-grid { grid-template-columns: 1fr; } }
+
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .line-item:last-child { border-bottom: none; }
+    .line-item.total-row {
+      border-top: 1px solid var(--border-strong);
+      border-bottom: none;
+      padding-top: 10px;
+      margin-top: 4px;
+    }
+    .line-name {
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .line-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .total-row .line-name { color: var(--text); font-weight: 500; font-size: 14px; }
+    .total-row .line-val { font-size: 15px; }
+
+    /* Affordability */
+    .afford-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 600px) { .afford-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .afford-cell {
+      background: var(--surface2);
+      border-radius: var(--radius-md);
+      padding: 0.875rem 1rem;
+    }
+    .afford-label {
+      font-size: 11px;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .afford-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .afford-sub { font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 0.75rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-fail { background: var(--red-bg); color: var(--red); }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      margin-top: 2rem;
+      background: var(--surface);
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer-note { font-size: 12px; color: var(--text-faint); max-width: 640px; line-height: 1.5; }
+    .footer-date { font-size: 12px; color: var(--text-faint); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <div class="logo-mark">
+        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="7" width="3" height="6" fill="white"/>
+          <rect x="5.5" y="4" width="3" height="9" fill="white"/>
+          <rect x="10" y="1" width="3" height="12" fill="white"/>
+        </svg>
+      </div>
+      <span class="logo-name">Condo Budget · Toronto</span>
+    </a>
+    <span class="header-note">Estimates only — consult a mortgage broker</span>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Toronto, Ontario · 2024</p>
+    <h1>What will this condo <strong>actually cost</strong>?</h1>
+    <p class="hero-sub">Adjust the inputs to see your full monthly carrying costs, one-time closing costs, and whether you pass the stress test.</p>
+  </div>
+</section>
+
+<main class="main">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="card">
+      <p class="card-title">Purchase details</p>
+
+      <div class="field">
+        <label for="price">Purchase price</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input type="number" id="price" value="750000" min="300000" max="3000000" step="5000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="downPct">Down payment</label>
+        <div class="input-row">
+          <input type="number" id="downPct" value="20" min="5" max="80" step="0.5" style="width: 72px; flex-shrink: 0;">
+          <span class="input-prefix">%</span>
+          <span class="input-prefix" style="color: var(--border-strong);">|</span>
+          <span class="input-prefix">$</span>
+          <input type="number" id="downAmt" value="150000" min="0">
+        </div>
+        <p class="field-note" id="downNote"></p>
+      </div>
+
+      <div class="field">
+        <label for="rate">Mortgage rate (annual)</label>
+        <div class="input-row">
+          <input type="number" id="rate" value="5.50" min="1" max="15" step="0.05">
+          <span class="input-prefix">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="amort">Amortization period</label>
+        <select id="amort">
+          <option value="20">20 years</option>
+          <option value="25" selected>25 years</option>
+          <option value="30">30 years</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-title">Monthly costs</p>
+
+      <div class="field">
+        <label for="condoFees">Condo maintenance fees</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input type="number" id="condoFees" value="700" min="0" max="5000" step="25">
+          <span class="input-prefix">/mo</span>
+        </div>
+        <p class="field-note">Typically $0.50–$1.00 per sq ft</p>
+      </div>
+
+      <div class="field">
+        <label for="propTax">Property tax (annual)</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input type="number" id="propTax" value="4200" min="0" max="30000" step="100">
+          <span class="input-prefix">/yr</span>
+        </div>
+        <p class="field-note">Toronto rate ≈ 0.56% of assessed value</p>
+      </div>
+
+      <div class="field">
+        <label for="insurance">Condo insurance</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input type="number" id="insurance" value="60" min="0" max="500" step="5">
+          <span class="input-prefix">/mo</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="utilities">Utilities estimate</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input type="number" id="utilities" value="150" min="0" max="1000" step="25">
+          <span class="input-prefix">/mo</span>
+        </div>
+        <p class="field-note">Hydro, internet, etc. (excl. heat if incl. in fees)</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="card-title">Affordability check</p>
+      <div class="field">
+        <label for="income">Annual household income</label>
+        <div class="input-row">
+          <span class="input-prefix">$</span>
+          <input type="number" id="income" value="120000" min="30000" max="1000000" step="5000">
+          <span class="input-prefix">/yr</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Results -->
+  <section class="results" aria-live="polite">
+
+    <!-- Metrics -->
+    <div class="metrics-grid">
+      <div class="metric-cell featured">
+        <p class="metric-label">Total monthly cost</p>
+        <p class="metric-value" id="m-total">—</p>
+        <p class="metric-sub" id="m-total-sub">All carrying costs combined</p>
+      </div>
+      <div class="metric-cell">
+        <p class="metric-label">Mortgage payment</p>
+        <p class="metric-value" id="m-mortgage">—</p>
+        <p class="metric-sub" id="m-mortgage-sub">—</p>
+      </div>
+      <div class="metric-cell">
+        <p class="metric-label">Mortgage principal</p>
+        <p class="metric-value" id="m-principal">—</p>
+        <p class="metric-sub" id="m-principal-sub">—</p>
+      </div>
+      <div class="metric-cell">
+        <p class="metric-label">Closing costs</p>
+        <p class="metric-value" id="m-closing">—</p>
+        <p class="metric-sub">One-time at purchase</p>
+      </div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="card bar-section">
+      <p class="card-title">Monthly breakdown</p>
+      <div id="barChart"></div>
+    </div>
+
+    <!-- Line breakdowns -->
+    <div class="breakdown-grid">
+      <div class="card">
+        <p class="card-title">Monthly costs</p>
+        <div id="monthlyLines"></div>
+      </div>
+      <div class="card">
+        <p class="card-title">Closing costs <span style="font-weight:400; text-transform:none; letter-spacing:0; font-size:11px;">(one-time)</span></p>
+        <div id="closingLines"></div>
+      </div>
+    </div>
+
+    <!-- Affordability -->
+    <div class="card">
+      <p class="card-title">Stress test &amp; affordability</p>
+      <div class="afford-grid" id="affordGrid"></div>
+      <div class="status-row" id="statusRow"></div>
+      <p id="affordNote" style="font-size:13px; color: var(--text-muted); margin-top: 0.875rem; line-height: 1.65;"></p>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p class="footer-note">
+      Estimates are for planning purposes only. Mortgage calculations use monthly compounding. Land transfer taxes use Ontario and Toronto bracket formulas as of 2024. CMHC premiums apply to insured mortgages under $1M with &lt;20% down. Always consult a licensed mortgage broker and real estate lawyer before purchasing.
+    </p>
+    <span class="footer-date">Toronto, ON · 2024</span>
+  </div>
+</footer>
+
+<script>
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-CA');
+  const pct = n => n.toFixed(1) + '%';
+
+  const barColors = ['#1c4ed8','#0f766e','#b45309','#9333ea','#c2410c'];
+  const barNames = ['Mortgage', 'Condo fees', 'Property tax', 'Insurance', 'Utilities'];
+
+  function calcCMHC(price, downPct) {
+    if (downPct >= 20 || price > 1000000) return 0;
+    const rate = downPct < 10 ? 0.04 : downPct < 15 ? 0.031 : 0.028;
+    return (price * (1 - downPct / 100)) * rate;
+  }
+
+  function calcLTT(price, ontario = true, toronto = true) {
+    const obrackets = [[55000,0.005],[145000,0.01],[250000,0.015],[400000,0.02],[2000000,0.025]];
+    const tbrackets = [[55000,0.005],[400000,0.01],[40000000,0.02]];
+    function bracketCalc(p, brackets) {
+      let tax = 0, prev = 0;
+      for (const [cap, rate] of brackets) {
+        if (p <= 0) break;
+        const chunk = Math.min(p, cap - prev);
+        tax += chunk * rate;
+        prev = cap;
+      }
+      return tax;
+    }
+    let total = 0;
+    if (ontario) total += bracketCalc(price, obrackets);
+    if (toronto) total += bracketCalc(price, tbrackets);
+    return total;
+  }
+
+  function calcMonthlyMortgage(principal, annualRate, years) {
+    const r = annualRate / 100 / 12;
+    const n = years * 12;
+    if (r === 0) return principal / n;
+    return principal * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+  }
+
+  function update() {
+    const price    = parseFloat(document.getElementById('price').value)    || 750000;
+    const downPct  = parseFloat(document.getElementById('downPct').value)  || 20;
+    const rate     = parseFloat(document.getElementById('rate').value)     || 5.5;
+    const amort    = parseInt(document.getElementById('amort').value)      || 25;
+    const condoFees= parseFloat(document.getElementById('condoFees').value)|| 700;
+    const propTax  = parseFloat(document.getElementById('propTax').value)  || 4200;
+    const insurance= parseFloat(document.getElementById('insurance').value)|| 60;
+    const utilities= parseFloat(document.getElementById('utilities').value)|| 150;
+    const income   = parseFloat(document.getElementById('income').value)   || 120000;
+
+    // Sync down payment fields
+    if (document.activeElement.id !== 'downAmt') {
+      document.getElementById('downAmt').value = Math.round(price * downPct / 100);
+    }
+
+    const downAmt = price * downPct / 100;
+    const cmhc = calcCMHC(price, downPct);
+    const principal = price - downAmt + cmhc;
+    const monthly = calcMonthlyMortgage(principal, rate, amort);
+    const monthlyPropTax = propTax / 12;
+    const totalMonthly = monthly + condoFees + monthlyPropTax + insurance + utilities;
+
+    // Closing costs
+    const ontLTT = calcLTT(price, true, false);
+    const torLTT = calcLTT(price, false, true);
+    const cmhcHST = cmhc * 0.09;
+    const legalFees = 1500;
+    const titleInsurance = 350;
+    const inspection = 500;
+    const movingCosts = 2000;
+    const totalClosing = ontLTT + torLTT + cmhcHST + legalFees + titleInsurance + inspection + movingCosts;
+
+    // Note
+    const noteEl = document.getElementById('downNote');
+    if (downPct < 5) {
+      noteEl.textContent = 'Minimum down payment in Canada is 5%';
+      noteEl.className = 'field-note warn';
+    } else if (downPct < 20) {
+      noteEl.textContent = 'CMHC insurance required — adds ' + fmt(cmhc) + ' to principal';
+      noteEl.className = 'field-note warn';
+    } else {
+      noteEl.textContent = 'No CMHC insurance required';
+      noteEl.className = 'field-note ok';
+    }
+
+    // Metrics
+    document.getElementById('m-total').textContent = fmt(totalMonthly);
+    document.getElementById('m-mortgage').textContent = fmt(monthly);
+    document.getElementById('m-mortgage-sub').textContent = `${amort} yr @ ${pct(rate)}`;
+    document.getElementById('m-principal').textContent = fmt(principal);
+    document.getElementById('m-principal-sub').textContent = downPct < 20 ? 'Incl. CMHC premium' : 'After down payment';
+    document.getElementById('m-closing').textContent = fmt(totalClosing);
+
+    // Bar chart
+    const breakdown = [monthly, condoFees, monthlyPropTax, insurance, utilities];
+    const total = breakdown.reduce((a, b) => a + b, 0);
+    document.getElementById('barChart').innerHTML = breakdown.map((v, i) => {
+      const w = Math.round(v / total * 100);
+      return `<div class="bar-row">
+        <div class="bar-header">
+          <span class="bar-name">${barNames[i]}</span>
+          <span class="bar-amount">${fmt(v)}<span class="bar-pct">${w}%</span></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${w}%; background:${barColors[i]}"></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Monthly lines
+    const monthlyItems = [
+      ['Mortgage payment', fmt(monthly)],
+      ['Condo maintenance fees', fmt(condoFees)],
+      ['Property tax', fmt(monthlyPropTax)],
+      ['Condo insurance', fmt(insurance)],
+      ['Utilities', fmt(utilities)],
+    ];
+    document.getElementById('monthlyLines').innerHTML =
+      monthlyItems.map(([n,v]) =>
+        `<div class="line-item"><span class="line-name">${n}</span><span class="line-val">${v}</span></div>`
+      ).join('') +
+      `<div class="line-item total-row"><span class="line-name">Total monthly</span><span class="line-val">${fmt(totalMonthly)}</span></div>`;
+
+    // Closing lines
+    const closingItems = [
+      ['Ontario land transfer tax', fmt(ontLTT)],
+      ['Toronto land transfer tax', fmt(torLTT)],
+      ['CMHC insurance (9% HST)', cmhc > 0 ? fmt(cmhcHST) : '—'],
+      ['Legal & notary fees', fmt(legalFees)],
+      ['Title insurance', fmt(titleInsurance)],
+      ['Home inspection', fmt(inspection)],
+      ['Moving costs (estimate)', fmt(movingCosts)],
+    ];
+    document.getElementById('closingLines').innerHTML =
+      closingItems.map(([n,v]) =>
+        `<div class="line-item"><span class="line-name">${n}</span><span class="line-val">${v}</span></div>`
+      ).join('') +
+      `<div class="line-item total-row"><span class="line-name">Total closing</span><span class="line-val">${fmt(totalClosing)}</span></div>`;
+
+    // Affordability
+    const monthlyIncome = income / 12;
+    const gds = ((monthly + monthlyPropTax + condoFees * 0.5) / monthlyIncome) * 100;
+    const tds = ((monthly + monthlyPropTax + condoFees * 0.5 + insurance) / monthlyIncome) * 100;
+    const stressRate = rate + 2;
+    const stressPayment = calcMonthlyMortgage(principal, stressRate, amort);
+    const stressGDS = ((stressPayment + monthlyPropTax + condoFees * 0.5) / monthlyIncome) * 100;
+    const minQualRate = Math.max(stressRate, 5.25);
+
+    document.getElementById('affordGrid').innerHTML = [
+      { label: 'GDS ratio', value: pct(gds), sub: 'Guideline ≤ 32%' },
+      { label: 'TDS ratio', value: pct(tds), sub: 'Guideline ≤ 44%' },
+      { label: 'Stress test rate', value: pct(stressRate), sub: 'Min qualifying rate' },
+      { label: 'GDS at stress', value: pct(stressGDS), sub: `@ ${pct(stressRate)}` },
+    ].map(c => `<div class="afford-cell">
+      <p class="afford-label">${c.label}</p>
+      <p class="afford-value">${c.value}</p>
+      <p class="afford-sub">${c.sub}</p>
+    </div>`).join('');
+
+    function badge(pass, label) {
+      const cls = pass ? 'badge-ok' : 'badge-warn';
+      const icon = pass ? '✓' : '⚠';
+      return `<span class="badge ${cls}"><span class="badge-dot"></span>${icon} ${label}</span>`;
+    }
+
+    document.getElementById('statusRow').innerHTML =
+      badge(gds <= 32, `GDS ${pct(gds)} — ${gds <= 32 ? 'within' : 'over'} 32% limit`) +
+      badge(tds <= 44, `TDS ${pct(tds)} — ${tds <= 44 ? 'within' : 'over'} 44% limit`) +
+      badge(stressGDS <= 32, `Stress test ${stressGDS <= 32 ? 'passes' : 'fails'} at ${pct(stressRate)}`);
+
+    document.getElementById('affordNote').textContent =
+      `The GDS (gross debt service) ratio measures your housing costs as a percentage of gross income — lenders typically cap this at 32%. ` +
+      `The TDS (total debt service) ratio includes all debt payments and is capped at 44%. ` +
+      `Canadian lenders are required to stress test your mortgage at your contracted rate plus 2% (or ${pct(minQualRate)}, whichever is higher) ` +
+      `to ensure you could still afford payments if rates rise.`;
+  }
+
+  // Sync down payment % ↔ $
+  document.getElementById('downPct').addEventListener('input', update);
+  document.getElementById('downAmt').addEventListener('input', function() {
+    const price = parseFloat(document.getElementById('price').value) || 750000;
+    const amt = parseFloat(this.value) || 0;
+    document.getElementById('downPct').value = ((amt / price) * 100).toFixed(1);
+    update();
+  });
+
+  document.querySelectorAll('input, select').forEach(el => {
+    if (el.id !== 'downAmt') el.addEventListener('input', update);
+  });
+
+  update();
+</script>
+</body>
+</html>
